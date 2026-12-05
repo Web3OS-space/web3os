@@ -678,6 +678,100 @@ answer, and tell us in the group.</li>
 </ul>
 </details>
 
+<details id="quantum"><summary>Quantum computers: how web3os.space prepares</summary>
+
+<p><strong>In everyday words.</strong> A large quantum computer, which
+nobody has built yet, could one day fake today's digital signatures, the
+"stamps" that prove a block or a payment is genuine. It cannot open
+well-made encryption or fake a file's fingerprint. So we change the
+stamps, starting with the one that matters most, and we protect private
+messages today.</p>
+<ul>
+<li><strong>The network's stamp.</strong> The web3os.space software lets
+the computers that confirm blocks sign them with ML-DSA-65, the
+post-quantum signature standardised by the US standards institute NIST
+(FIPS 204). On the main network every block carries this stamp from the
+first block.</li>
+<li><strong>Your own stamp.</strong> The web3os.space app includes a
+post-quantum account, and a way to move an existing account to a
+post-quantum key. Your address, coins, names and files stay the same,
+and from then on the old key cannot move anything.</li>
+<li><strong>Your private messages.</strong> Private messages and private
+links are encrypted with a mix of a post-quantum method (ML-KEM-768) and
+a classic one (X25519). Someone who records them today cannot read them
+later with a quantum computer.</li>
+<li><strong>Your files.</strong> Files are encrypted with AES-256 and
+identified by SHA-256 fingerprints. A quantum computer only halves their
+strength, which still leaves them strong, so nothing needs to change and
+nothing is uploaded again.</li>
+<li><strong>What a post-quantum account cannot do.</strong> MetaMask and
+other Ethereum wallets cannot sign with it, and its address works only
+on Web3OSChain: never send coins to it on Ethereum.</li>
+</ul>
+<p><strong>For security professionals: what is ready for which
+event.</strong></p>
+<table>
+<thead>
+<tr>
+<th>Event</th>
+<th>Ready in the web3os.space software</th>
+<th>What remains exposed</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Today, before any quantum computer ("record now, decrypt
+later")</td>
+<td>Private messages, private links and confidential jobs use hybrid
+ML-KEM-768 + X25519 (HPKE); file chunks use AES-256-GCM with SHA-256
+addressing</td>
+<td>The backup of a user's data key and guardian shares, while they are
+wrapped under an Ethereum-style (secp256k1) account key; transport links
+to outside services that offer no post-quantum key exchange</td>
+</tr>
+<tr>
+<td>A quantum computer can forge Ed25519 signatures</td>
+<td>Block signing uses ML-DSA-65 (FIPS 204) through the pinned Cosmos
+SDK v0.55 and CometBFT v0.40 stack; validators move to it by an on-chain
+key rotation, with no new chain; the main network accepts only ML-DSA-65
+validator keys from genesis</td>
+<td>Node-to-node identity keys and some service keys stay Ed25519 until
+their own upgrade</td>
+</tr>
+<tr>
+<td>A quantum computer can forge secp256k1 (Ethereum-style)
+signatures</td>
+<td>Any account can hold an ML-DSA-65 key: a new post-quantum account,
+or a key rotation that keeps the address, balance, stake and names,
+after which every module refuses the old key; the encrypted-data backup
+is re-wrapped under the new key; signature size never raises a user's
+fee or removes a sponsored allowance</td>
+<td>Accounts that have not moved to an ML-DSA-65 key and whose public
+key has appeared on chain; external Ethereum wallets, the Ethereum
+bridge and anything held on Ethereum</td>
+</tr>
+<tr>
+<td>A weakness is found in ML-DSA-65 itself</td>
+<td>Key types belong to keys, not to identities: a new key type arrives
+by a network software upgrade and an account rotation, with the address
+unchanged</td>
+<td>Signatures made under the weakened type until holders rotate</td>
+</tr>
+<tr>
+<td>A weakness is found in AES-256 or SHA-256</td>
+<td>Content addressing and encryption are versioned, so a new cipher or
+hash can be introduced for new data</td>
+<td>Data written under the old cipher, until rewritten by its owner</td>
+</tr>
+</tbody>
+</table>
+<p>Limits we state openly: the implementation follows the FIPS 204
+algorithm and is not a FIPS 140-3 validated module; addresses are 20
+bytes, which caps a quantum search for a matching key at about 2⁸⁰ key
+generations; and history signed before a validator's rotation is only as
+strong as the keys that signed it.</p>
+</details>
+
 <details><summary>Lend your computer: what it needs and how it earns</summary>
 
 <p><strong>Why would I get paid for lending my computer?</strong></p>
